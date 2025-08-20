@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Live Translator Enkripsi</title>
+  <style>
+    body{
+      font-family: Arial, sans-serif;
+      background:#0b1220; color:#e7ecf5;
+      margin:0; padding:20px;
+    }
+    h1{color:#4cc9f0;}
+    .grid{display:grid; gap:16px; grid-template-columns:1fr 1fr;}
+    textarea{
+      width:100%; height:220px; padding:12px;
+      background:#0f1624; color:#e7ecf5;
+      border:1px solid #24324b; border-radius:10px;
+      font:600 14px monospace;
+      outline:none;
+    }
+    .card{background:#141c2b; padding:16px; border-radius:12px;}
+    .map{display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:12px; font-size:13px;}
+    .tile{background:#0f1624; padding:6px; border-radius:6px; text-align:center;}
+  </style>
+</head>
+<body>
+  <h1>Live Translator Kode Enkripsi</h1>
+  <p>Ketik teks biasa atau simbol di kiri → hasil otomatis muncul di kanan.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Input</h3>
+      <textarea id="plain" placeholder="Ketik di sini..."></textarea>
+    </div>
+    <div class="card">
+      <h3>Output</h3>
+      <textarea id="result" placeholder="Hasil otomatis muncul..." readonly></textarea>
+      <div class="map" id="map"></div>
+    </div>
+  </div>
+
+  <script>
+    // Kamus
+    const encodeMap = {
+      A:'@', B:'#', C:'%', D:'$', E:'&',
+      F:'?', G:'+', H:'!', I:'^', J:'<',
+      K:'>', L:'*', M:'(', N:')', O:'=',
+      P:'/', Q:'[', R:']', S:'{', T:'}',
+      U:'|', V:'1', W:'2', X:'3', Y:'4', Z:'5'
+    };
+    const decodeMap = Object.fromEntries(Object.entries(encodeMap).map(([k,v]) => [v,k]));
+
+    const $plain = document.getElementById("plain");
+    const $result = document.getElementById("result");
+    const $map = document.getElementById("map");
+
+    // Render mapping
+    Object.entries(encodeMap).forEach(([L,S])=>{
+      const d = document.createElement("div");
+      d.className="tile";
+      d.textContent = `${L} = ${S}`;
+      $map.appendChild(d);
+    });
+
+    // Encoder
+    function encodeText(text){
+      return [...text.toUpperCase()].map(ch => encodeMap[ch] ?? ch).join("");
+    }
+    // Decoder
+    function decodeText(text){
+      return [...text].map(ch => decodeMap[ch] ?? ch).join("");
+    }
+
+    // Live translator
+    $plain.addEventListener("input", ()=>{
+      const val = $plain.value;
+      // cek: kalau mengandung huruf → encode, kalau mengandung simbol dari kamus → decode
+      const hasLetter = /[A-Za-z]/.test(val);
+      const hasSymbol = [...val].some(c => decodeMap[c]);
+      if(hasLetter && !hasSymbol){
+        $result.value = encodeText(val);
+      } else if(hasSymbol && !hasLetter){
+        $result.value = decodeText(val);
+      } else {
+        // campur → tampilkan dua hasil
+        $result.value = "Encode: " + encodeText(val) + "\nDecode: " + decodeText(val);
+      }
+    });
+  </script>
+</body>
+</html>
